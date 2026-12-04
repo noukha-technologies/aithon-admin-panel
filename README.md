@@ -23,7 +23,14 @@ Default backend: https://hackathon-api.noukha.in
 
 ## Features
 
+- Login for admins only (POST /auth/login). Accounts with role "user" are refused.
+  Make an admin in the backend repo with: npm run create-admin -- --email you@example.com --name "Your Name"
+- Stays logged in after a page refresh. Expired access tokens are refreshed automatically (POST /auth/refresh).
+- Users list (GET /admin/users): newest 100 users and the total count.
+- Logout (POST /auth/logout) cancels the session on the server too.
 - Backend connection test: a "Ping backend" button that calls GET /demo/ping and shows the JSON response.
+
+Tokens are kept in localStorage. Do not add untrusted third-party scripts to this site, because any script on the page could read them.
 
 ## Deployment
 

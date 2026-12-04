@@ -1,60 +1,32 @@
-import { useState } from 'react';
-import { pingBackend } from './api';
-import { API_BASE_URL } from './config';
+import { useCallback, useState } from 'react';
+import { getStoredUser } from './api';
+import LoginPage from './LoginPage';
+import Dashboard from './Dashboard';
 
 export default function App() {
-  const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState(null);
-  const [error, setError] = useState('');
-  const [timeMs, setTimeMs] = useState(null);
+  // Stay logged in after a page refresh. The tokens are checked on the first API call.
+  const [user, setUser] = useState(getStoredUser);
+  const [notice, setNotice] = useState('');
 
-  async function handleClick() {
-    setLoading(true);
-    setError('');
-    setResult(null);
-    const started = performance.now();
-    try {
-      setResult(await pingBackend());
-    } catch (err) {
-      // "Failed to fetch" usually means CORS blocked the call or the server is down.
-      setError(err.message || 'Something went wrong');
-    } finally {
-      setTimeMs(Math.round(performance.now() - started));
-      setLoading(false);
-    }
+  const handleSessionExpired = useCallback((message) => {
+    setNotice(message);
+    setUser(null);
+  }, []);
+
+  if (!user) {
+    return (
+      <>
+        {notice && <div className="banner">{notice}</div>}
+        <LoginPage onLogin={(u) => { setNotice(''); setUser(u); }} />
+      </>
+    );
   }
 
   return (
-    <main className="page">
-      <header>
-        <h1>Aithon Admin</h1>
-        <p className="muted">Backend: {API_BASE_URL}</p>
-      </header>
-
-      <section className="card">
-        <h2>Backend connection test</h2>
-        <p className="muted">Calls GET /demo/ping and shows the response.</p>
-        <button onClick={handleClick} disabled={loading}>
-          {loading ? 'Calling…' : 'Ping backend'}
-        </button>
-
-        {error && (
-          <div className="box error">
-            <strong>Error:</strong> {error}
-          </div>
-        )}
-
-        {result && (
-          <div className="box ok">
-            <p>
-              <strong>{result.message}</strong>
-            </p>
-            <pre>{JSON.stringify(result, null, 2)}</pre>
-          </div>
-        )}
-
-        {timeMs !== null && <p className="muted">Took {timeMs} ms</p>}
-      </section>
-    </main>
+    <Dashboard
+      user={user}
+      onLogout={() => setUser(null)}
+      onSessionExpired={handleSessionExpired}
+    />
   );
 }
