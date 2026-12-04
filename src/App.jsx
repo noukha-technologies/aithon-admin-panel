@@ -15,10 +15,7 @@ export default function App() {
 
   if (!user) {
     return (
-      <>
-        {notice && <div className="banner">{notice}</div>}
-        <LoginPage onLogin={(u) => { setNotice(''); setUser(u); }} />
-      </>
+      <LoginPage notice={notice} onLogin={(u) => { setNotice(''); setUser(u); }} />
     );
   }
 
