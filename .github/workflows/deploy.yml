@@ -1,0 +1,72 @@
+name: Deploy Frontend (S3 + CloudFront)
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy Frontend (${{ github.ref_name }})
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Checkout Dagger Module
+        uses: actions/checkout@v4
+        with:
+          repository: noukha-technologies/noukha-dagger
+          token: ${{ secrets.GH_TOKEN }}
+          path: .dagger-module
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_GITHUB_ACTIONS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION || 'ap-south-1' }}
+          role-session-name: DeployFrontend-${{ github.ref_name }}-${{ github.run_id }}
+
+      - name: Determine Environment Config
+        id: env_config
+        run: |
+          if [ "${{ github.ref_name }}" = "main" ]; then
+            echo "s3_bucket=${{ secrets.S3_PROD_BUCKET }}" >> "$GITHUB_OUTPUT"
+            echo "cf_id=${{ secrets.CLOUDFRONT_PROD_ID || '' }}" >> "$GITHUB_OUTPUT"
+            echo "build_cmd=npm run build" >> "$GITHUB_OUTPUT"
+            echo "Target: Production S3 & CloudFront"
+          else
+            echo "s3_bucket=${{ secrets.S3_DEV_BUCKET }}" >> "$GITHUB_OUTPUT"
+            echo "cf_id=${{ secrets.CLOUDFRONT_DEV_ID || '' }}" >> "$GITHUB_OUTPUT"
+            echo "build_cmd=npm run build:dev" >> "$GITHUB_OUTPUT"
+            echo "Target: Development S3 & CloudFront"
+          fi
+
+      - name: Run Dagger Frontend Deploy
+        uses: dagger/dagger-for-github@v7
+        with:
+          version: "latest"
+          verb: call
+          module: ./.dagger-module
+          args: >-
+            deploy-frontend
+            --source=.
+            --s-3-bucket="${{ steps.env_config.outputs.s3_bucket }}"
+            --cloudfront-distribution-id="${{ steps.env_config.outputs.cf_id }}"
+            --build-command="${{ steps.env_config.outputs.build_cmd }}"
+            --dist-path="build"
+            --install-command="npm install --legacy-peer-deps"
+            --node-version="22"
+            --aws-region="${{ vars.AWS_REGION || 'ap-south-1' }}"
+            --aws-access-key-id="env:AWS_ACCESS_KEY_ID"
+            --aws-secret-access-key="env:AWS_SECRET_ACCESS_KEY"
+            --aws-session-token="env:AWS_SESSION_TOKEN"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GH_TOKEN || github.token }}
+          GH_TOKEN: ${{ secrets.GH_TOKEN || github.token }}
