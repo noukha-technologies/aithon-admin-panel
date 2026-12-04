@@ -1,0 +1,161 @@
+/* AiThon 26 login theme. Colours taken from the banner:
+   Noukha green, AiThon yellow, orange-red outline, dark green to brown background. */
+.login-page {
+  --aithon-yellow: #fdbe16;
+  --aithon-orange: #e0471a;
+  --aithon-green: #16a84a;
+  --aithon-dark: #0a0a0c;
+
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(320px, 420px);
+  align-items: center;
+  gap: 32px;
+  padding: 32px 48px;
+  color: #f4f1e8;
+  /* Same corner colours as the banner, so its faded edges blend in. */
+  background:
+    radial-gradient(ellipse at top left, #104620 0%, transparent 60%),
+    radial-gradient(ellipse at top right, #40210c 0%, transparent 60%),
+    radial-gradient(ellipse at bottom right, #4f3e0e 0%, transparent 60%),
+    radial-gradient(ellipse at bottom left, #0e1810 0%, transparent 60%),
+    #1a1a10;
+}
+
+.login-hero {
+  display: flex;
+  justify-content: center;
+}
+
+.login-hero img {
+  width: 100%;
+  max-width: 900px;
+  height: auto;
+  /* Fade the banner's edges into the page background. */
+  -webkit-mask-image: radial-gradient(ellipse at center, #000 55%, transparent 78%);
+  mask-image: radial-gradient(ellipse at center, #000 55%, transparent 78%);
+}
+
+.login-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 32px 28px;
+  border-radius: 18px;
+  background: rgba(10, 10, 12, 0.62);
+  border: 1px solid rgba(253, 190, 22, 0.28);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(0, 0, 0, 0.4) inset;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.login-eyebrow {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--aithon-green);
+}
+
+.login-title {
+  margin: 0;
+  font-size: 34px;
+  font-weight: 900;
+  letter-spacing: 0.01em;
+  color: var(--aithon-yellow);
+  /* Echo of the logo's orange outline. */
+  text-shadow: 2px 2px 0 var(--aithon-orange), 4px 4px 0 var(--aithon-dark);
+}
+
+.login-subtitle {
+  margin: -6px 0 4px;
+  font-size: 14px;
+  color: #b9b3a2;
+}
+
+.login-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #e7e1d0;
+}
+
+.login-field input {
+  font: inherit;
+  font-size: 15px;
+  font-weight: 400;
+  color: #fff;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.login-field input::placeholder { color: #8a8576; }
+
+.login-field input:focus {
+  outline: none;
+  border-color: var(--aithon-yellow);
+  box-shadow: 0 0 0 3px rgba(253, 190, 22, 0.25);
+}
+
+.login-alert {
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 14px;
+  background: rgba(224, 71, 26, 0.15);
+  border: 1px solid rgba(224, 71, 26, 0.55);
+  color: #ffb59c;
+}
+
+.login-alert.notice {
+  background: rgba(253, 190, 22, 0.12);
+  border-color: rgba(253, 190, 22, 0.45);
+  color: #fde7a6;
+}
+
+.login-button {
+  margin-top: 6px;
+  padding: 13px 18px;
+  border: 0;
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #1b1405;
+  background: linear-gradient(180deg, #ffd24a 0%, var(--aithon-yellow) 100%);
+  /* Solid orange "edge" like the logo lettering. */
+  box-shadow: 0 4px 0 var(--aithon-orange), 0 8px 18px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+  transition: transform 0.08s, box-shadow 0.08s, filter 0.15s;
+}
+
+.login-button:hover:not(:disabled) { filter: brightness(1.05); }
+
+.login-button:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--aithon-orange), 0 4px 10px rgba(0, 0, 0, 0.35);
+}
+
+.login-button:disabled { opacity: 0.7; cursor: wait; }
+
+.login-button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+/* Tablets and phones: banner on top, box below. */
+@media (max-width: 900px) {
+  .login-page {
+    grid-template-columns: 1fr;
+    align-content: start;
+    gap: 8px;
+    padding: 16px;
+  }
+  .login-hero img { max-width: 520px; }
+  .login-card { width: 100%; max-width: 420px; justify-self: center; }
+}
